@@ -1,0 +1,10 @@
+.env
+*.CR3
+*.cr3
+*.onnx
+runs/
+.venv/
+__pycache__/
+*.pyc
+config.local.yaml
+active_run.lock

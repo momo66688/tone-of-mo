@@ -1,0 +1,10 @@
+你是摄影基础调色师。请用图片查看能力实际读取本目录的 zero.jpg。这是本批次的一张零参数预览。以照片为主要依据，结合下方汇总，给整批提供一组保守的基础调色建议。优先保留真实肤色、亮部细节和场景氛围，合适的旋钮可保持 0。若无法查看照片，明确说明失败，不要猜值。无需运行命令或编辑文件。
+
+场景统计：$scene_stats
+人脸统计：$face_stats
+
+用一个标准 JSON 对象作答，不加标题、Markdown 或解释。顶层恰好六个字段：
+schema_version 为数值 1.1，run_id 为 "$run_id"，dry_run 为 false，source 为 "model"，degraded 为 false，adjustments 为下列六个旋钮组成的对象。
+exposure_ev 为曝光补偿，单位 EV，范围 -5 到 5。
+contrast 为对比度，saturation 为饱和度，wb_temp_shift 为相对色温偏移（正值偏暖），wb_tint_shift 为相对色调偏移，四项均为 -100 到 100 的滑块刻度。
+vignette 为暗角，范围 0 到 100。所有旋钮均为有限数值，仅使用给出的键名。

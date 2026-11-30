@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "paths": {
+    "runs_dir": "runs",
+    "input_dir": "fixtures/unused-input",
+    "momo_python": "python",
+    "momo_entry": "<Momo CLI .py>",
+    "pixelcake_cli": "<pixelcake-cli.exe>",
+    "pixelcake_desktop": "<pixel-cake.exe>",
+    "pixelcake_models_dir": "<PixelCake models dir>",
+    "dotenv": ".env",
+    "prompts_dir": "prompts",
+    "presets_dir": "presets",
+    "browser_exe": "<browser.exe>"
+  },
+  "model": {
+    "provider": null,
+    "model": null,
+    "base_url": null,
+    "api_key_env": "PHOTO_AGENT_API_KEY",
+    "proxy_url": null,
+    "timeout_seconds": 8
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8765
+  },
+  "runtime": {
+    "heartbeat_seconds": 2,
+    "max_selected": 10,
+    "step_timeouts_seconds": {
+      "selection": 60,
+      "preset": 95,
+      "preview_item": 20,
+      "preview_batch": 120,
+      "review": 600,
+      "handoff": 30
+    }
+  }
+}

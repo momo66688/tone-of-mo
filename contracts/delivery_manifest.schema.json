@@ -1,0 +1,395 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "delivery_manifest",
+  "description": "v1 兼容已有模拟和交接记录。v1.1 记录本次 run 内原片交付包、实际预设文件哈希及六个基础调色值。所有路径相对 run 根目录。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "dry_run",
+    "items",
+    "review",
+    "handoff"
+  ],
+  "anyOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "run_id",
+        "dry_run",
+        "items",
+        "review",
+        "handoff"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "photo_id",
+              "preview_relative_path",
+              "decision"
+            ],
+            "properties": {
+              "photo_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "preview_relative_path": {
+                "type": "string",
+                "pattern": "^(?![./]|.*(?:^|/)\\.\\.?(/|$))[^\\\\:\\x00-\\x1f/]+(?:/[^\\\\:\\x00-\\x1f/]+)*$"
+              },
+              "decision": {
+                "enum": [
+                  "retouch",
+                  "deliver",
+                  "hold"
+                ]
+              }
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision",
+            "confirmed_by"
+          ],
+          "properties": {
+            "decision": {
+              "enum": [
+                "retouch",
+                "deliver",
+                "hold",
+                "mixed"
+              ]
+            },
+            "confirmed_by": {
+              "enum": [
+                "mock",
+                "operator"
+              ]
+            }
+          }
+        },
+        "handoff": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "desktop_opened"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "simulated",
+                "opened",
+                "not_required",
+                "pending",
+                "failed"
+              ]
+            },
+            "desktop_opened": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "dry_run": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "confirmed_by": {
+                    "const": "mock"
+                  }
+                }
+              },
+              "handoff": {
+                "properties": {
+                  "status": {
+                    "const": "simulated"
+                  },
+                  "desktop_opened": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "review": {
+                "properties": {
+                  "confirmed_by": {
+                    "const": "operator"
+                  }
+                }
+              },
+              "handoff": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "opened",
+                      "not_required",
+                      "pending",
+                      "failed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "handoff": {
+                "properties": {
+                  "status": {
+                    "const": "opened"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "handoff": {
+                "properties": {
+                  "desktop_opened": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "handoff": {
+                "properties": {
+                  "desktop_opened": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "run_id",
+        "dry_run",
+        "items",
+        "review",
+        "handoff",
+        "preset_relative_path",
+        "preset_sha256",
+        "adjustments"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1.1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "dry_run": {
+          "const": false
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "photo_id",
+              "original_relative_path",
+              "sha256",
+              "preview_relative_path",
+              "decision"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "photo_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "original_relative_path": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^(?![./]|.*(?:^|/)\\.\\.?(/|$))[^\\\\:\\x00-\\x1f/]+(?:/[^\\\\:\\x00-\\x1f/]+)*$"
+                  },
+                  {
+                    "pattern": "^delivery/originals/.+"
+                  }
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "preview_relative_path": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^(?![./]|.*(?:^|/)\\.\\.?(/|$))[^\\\\:\\x00-\\x1f/]+(?:/[^\\\\:\\x00-\\x1f/]+)*$"
+                  },
+                  {
+                    "pattern": "^previews/.+\\.jpg$"
+                  }
+                ]
+              },
+              "decision": {
+                "const": "deliver"
+              }
+            }
+          }
+        },
+        "review": {
+          "type": "object",
+          "required": [
+            "decision",
+            "confirmed_by"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "const": "deliver"
+            },
+            "confirmed_by": {
+              "enum": [
+                "operator",
+                "rehearsal"
+              ]
+            }
+          }
+        },
+        "handoff": {
+          "type": "object",
+          "required": [
+            "status",
+            "desktop_opened"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "not_required"
+            },
+            "desktop_opened": {
+              "const": false
+            }
+          }
+        },
+        "preset_relative_path": {
+          "const": "delivery/preset.json"
+        },
+        "preset_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "adjustments": {
+          "type": "object",
+          "required": [
+            "exposure_ev",
+            "contrast",
+            "saturation",
+            "wb_temp_shift",
+            "wb_tint_shift",
+            "vignette"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "exposure_ev": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 5,
+              "description": "曝光补偿，单位 EV。原值传入 --exposure。"
+            },
+            "contrast": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100,
+              "description": "相对对比度滑块，0 为中性。原值传入 --contrast。"
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100,
+              "description": "相对饱和度滑块，0 为中性。原值传入 --saturation。"
+            },
+            "wb_temp_shift": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100,
+              "description": "色温相对滑块，范围 -100 至 +100，0 为中性。原值传入 --temperature，单位为滑块刻度，不是 K。"
+            },
+            "wb_tint_shift": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100,
+              "description": "色调相对滑块，范围 -100 至 +100，0 为中性。原值传入 --tint，单位为滑块刻度。"
+            },
+            "vignette": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "暗角滑块，0 为关闭。原值传入 --vignette。"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "schema_version": 1,
+      "run_id": "12345678-abcd-4def-8aaa-0123456789ab",
+      "dry_run": true,
+      "items": [
+        {
+          "photo_id": "mock-01",
+          "preview_relative_path": "mock-preview.json",
+          "decision": "retouch"
+        }
+      ],
+      "review": {
+        "decision": "retouch",
+        "confirmed_by": "mock"
+      },
+      "handoff": {
+        "status": "simulated",
+        "desktop_opened": false
+      }
+    }
+  ]
+}

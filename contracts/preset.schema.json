@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "preset",
+  "description": "PixelCake CLI v0.2.2 使用六个数值滑块。阶段 03 的模型和降级预设都只输出这六键；兼容读取旧版成对的零值高光、阴影字段及阶段 01 v1 文件。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "dry_run",
+    "source",
+    "degraded",
+    "adjustments"
+  ],
+  "properties": {
+    "schema_version": {
+      "enum": [
+        1,
+        1.1
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "mock",
+        "model",
+        "fallback",
+        "operator"
+      ]
+    },
+    "degraded": {
+      "type": "boolean"
+    },
+    "adjustments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exposure_ev",
+        "contrast",
+        "saturation",
+        "wb_temp_shift",
+        "wb_tint_shift",
+        "vignette"
+      ],
+      "properties": {
+        "exposure_ev": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 5,
+          "description": "曝光补偿，单位 EV。原值传入 --exposure。"
+        },
+        "contrast": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "相对对比度滑块，0 为中性。原值传入 --contrast。"
+        },
+        "saturation": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "相对饱和度滑块，0 为中性。原值传入 --saturation。"
+        },
+        "wb_temp_shift": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "色温相对滑块，范围 -100 至 +100，0 为中性。原值传入 --temperature，单位为滑块刻度，不是 K。"
+        },
+        "wb_tint_shift": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "色调相对滑块，范围 -100 至 +100，0 为中性。原值传入 --tint，单位为滑块刻度。"
+        },
+        "vignette": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "暗角滑块，0 为关闭。原值传入 --vignette。"
+        },
+        "highlights": {
+          "const": 0,
+          "description": "高光保留键。本 CLI 无对应的已公开参数，当前仅接受 0，导出时不传该选项。"
+        },
+        "shadows": {
+          "const": 0,
+          "description": "阴影保留键。本 CLI 无对应的已公开参数，当前仅接受 0，导出时不传该选项。"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "dry_run": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "const": "mock"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "source": {
+            "enum": [
+              "model",
+              "fallback",
+              "operator"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source": {
+            "const": "fallback"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "degraded": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "degraded": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": 1.1
+          }
+        }
+      },
+      "then": {
+        "if": {
+          "properties": {
+            "source": {
+              "enum": [
+                "model",
+                "fallback"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "adjustments": {
+              "if": {
+                "required": [
+                  "highlights"
+                ]
+              },
+              "then": {
+                "required": [
+                  "shadows"
+                ]
+              },
+              "else": {
+                "properties": {
+                  "shadows": false
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "adjustments": {
+              "required": [
+                "highlights",
+                "shadows"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "adjustments": {
+            "properties": {
+              "highlights": false,
+              "shadows": false
+            }
+          },
+          "source": {
+            "enum": [
+              "mock",
+              "model",
+              "fallback"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "schema_version": 1,
+      "run_id": "12345678-abcd-4def-8aaa-0123456789ab",
+      "dry_run": true,
+      "source": "mock",
+      "degraded": false,
+      "adjustments": {
+        "exposure_ev": 0.5,
+        "contrast": 0,
+        "saturation": 0,
+        "wb_temp_shift": 0,
+        "wb_tint_shift": 0,
+        "vignette": 0
+      }
+    },
+    {
+      "schema_version": 1.1,
+      "run_id": "12345678-abcd-4def-8aaa-0123456789ab",
+      "dry_run": false,
+      "source": "operator",
+      "degraded": false,
+      "adjustments": {
+        "exposure_ev": 2,
+        "contrast": 0,
+        "saturation": 0,
+        "wb_temp_shift": 50,
+        "wb_tint_shift": 0,
+        "vignette": 0,
+        "highlights": 0,
+        "shadows": 0
+      }
+    },
+    {
+      "schema_version": 1.1,
+      "run_id": "12345678-abcd-4def-8aaa-0123456789ab",
+      "dry_run": false,
+      "source": "model",
+      "degraded": false,
+      "adjustments": {
+        "exposure_ev": 0.5,
+        "contrast": 0,
+        "saturation": 0,
+        "wb_temp_shift": 0,
+        "wb_tint_shift": 0,
+        "vignette": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1.1,
+  "run_id": "a4fe16f7-8a6e-48e1-8c68-bc1f3d596322",
+  "dry_run": false,
+  "items": [
+    {
+      "photo_id": "c14cff18a0461a83e3a5778b",
+      "original_relative_path": "delivery/originals/indoor-01.CR3",
+      "sha256": "00fef3cbb2a599ae9a2048af6c328db63c2880d5c8d3a1c49d24c9c355fea51b",
+      "preview_relative_path": "previews/0001.jpg",
+      "decision": "deliver"
+    },
+    {
+      "photo_id": "3f7cf78665b26a9dc8df2071",
+      "original_relative_path": "delivery/originals/indoor-02.CR3",
+      "sha256": "b37bccefe31d2614c0924bd3c143ca53b423b26ecbd48024778b4dc36810c75c",
+      "preview_relative_path": "previews/0002.jpg",
+      "decision": "deliver"
+    },
+    {
+      "photo_id": "1eb9fe88cdaf04f389740d61",
+      "original_relative_path": "delivery/originals/indoor-03.CR3",
+      "sha256": "daa13666fc105b86dbd64da4719c45da1d246b7277086639db3f60b500a2fe9b",
+      "preview_relative_path": "previews/0003.jpg",
+      "decision": "deliver"
+    }
+  ],
+  "review": {
+    "decision": "deliver",
+    "confirmed_by": "operator"
+  },
+  "handoff": {
+    "status": "not_required",
+    "desktop_opened": false
+  },
+  "preset_relative_path": "delivery/preset.json",
+  "preset_sha256": "0c3a1fa9b3c84bb261930d5bdebc0a83270d94e6cb62da954226275fc8be08ff",
+  "adjustments": {
+    "exposure_ev": 0.3,
+    "contrast": 6,
+    "saturation": 3,
+    "wb_temp_shift": -5,
+    "wb_tint_shift": 2,
+    "vignette": 0
+  }
+}

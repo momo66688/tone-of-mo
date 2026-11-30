@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "run_id": "a4fe16f7-8a6e-48e1-8c68-bc1f3d596322",
+  "dry_run": false,
+  "selected": [
+    {
+      "photo_id": "c14cff18a0461a83e3a5778b",
+      "relative_input_path": "indoor-01.CR3",
+      "face_count": 2,
+      "face_area_ratio": 0.026726276925769756,
+      "scene": "group",
+      "sha256": "00fef3cbb2a599ae9a2048af6c328db63c2880d5c8d3a1c49d24c9c355fea51b",
+      "copied_relative_path": "selected/indoor-01.CR3",
+      "copy_verified": true
+    },
+    {
+      "photo_id": "3f7cf78665b26a9dc8df2071",
+      "relative_input_path": "indoor-02.CR3",
+      "face_count": 2,
+      "face_area_ratio": 0.04531591138417856,
+      "scene": "group",
+      "sha256": "b37bccefe31d2614c0924bd3c143ca53b423b26ecbd48024778b4dc36810c75c",
+      "copied_relative_path": "selected/indoor-02.CR3",
+      "copy_verified": true
+    },
+    {
+      "photo_id": "1eb9fe88cdaf04f389740d61",
+      "relative_input_path": "indoor-03.CR3",
+      "face_count": 1,
+      "face_area_ratio": 0.047180838061495235,
+      "scene": "portrait",
+      "sha256": "daa13666fc105b86dbd64da4719c45da1d246b7277086639db3f60b500a2fe9b",
+      "copied_relative_path": "selected/indoor-03.CR3",
+      "copy_verified": true
+    }
+  ],
+  "scene_stats": {
+    "total_selected": 3,
+    "counts": {
+      "group": 2,
+      "portrait": 1
+    }
+  },
+  "face_stats": {
+    "with_face": 3,
+    "with_unknown_ratio": 0,
+    "mean_area_ratio": 0.03974100879048118
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "selection_manifest",
+  "description": "仅已选文件；输入路径相对输入目录，复制路径相对本次 run。人脸占比为方向校正预览上裁入画面的检测框并集面积 / 图像面积；0 表示已检测但无人脸，null 表示未知；均值不含未知。场景按张数聚合，未知计入 unknown；跨字段计数及 ID 唯一性由后续语义校验。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "dry_run",
+    "selected",
+    "scene_stats",
+    "face_stats"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo_id",
+          "relative_input_path",
+          "copied_relative_path",
+          "sha256",
+          "copy_verified",
+          "face_count",
+          "face_area_ratio",
+          "scene"
+        ],
+        "properties": {
+          "photo_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relative_input_path": {
+            "type": "string",
+            "pattern": "^(?![./]|.*(?:^|/)\\.\\.?(/|$))[^\\\\:\\x00-\\x1f/]+(?:/[^\\\\:\\x00-\\x1f/]+)*$"
+          },
+          "copied_relative_path": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?![./]|.*(?:^|/)\\.\\.?(/|$))[^\\\\:\\x00-\\x1f/]+(?:/[^\\\\:\\x00-\\x1f/]+)*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "copy_verified": {
+            "type": "boolean"
+          },
+          "face_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "face_area_ratio": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scene": {
+            "enum": [
+              "portrait",
+              "group",
+              "landscape",
+              "interior",
+              "street",
+              "detail",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "scene_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_selected",
+        "counts"
+      ],
+      "properties": {
+        "total_selected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "portrait": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "group": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "landscape": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "interior": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "street": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "detail": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unknown": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "face_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "with_face",
+        "with_unknown_ratio",
+        "mean_area_ratio"
+      ],
+      "properties": {
+        "with_face": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_unknown_ratio": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_area_ratio": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "dry_run": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected": {
+            "items": {
+              "properties": {
+                "copied_relative_path": {
+                  "type": "string",
+                  "pattern": "^(?![./]|.*(?:^|/)\\.\\.?(/|$))[^\\\\:\\x00-\\x1f/]+(?:/[^\\\\:\\x00-\\x1f/]+)*$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "copy_verified": {
+                  "const": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "schema_version": 1,
+      "run_id": "12345678-abcd-4def-8aaa-0123456789ab",
+      "dry_run": true,
+      "selected": [
+        {
+          "photo_id": "mock-01",
+          "relative_input_path": "sample.CR3",
+          "copied_relative_path": null,
+          "sha256": null,
+          "copy_verified": false,
+          "face_count": 1,
+          "face_area_ratio": 0.18,
+          "scene": "portrait"
+        }
+      ],
+      "scene_stats": {
+        "total_selected": 1,
+        "counts": {
+          "portrait": 1
+        }
+      },
+      "face_stats": {
+        "with_face": 1,
+        "with_unknown_ratio": 0,
+        "mean_area_ratio": 0.18
+      }
+    }
+  ]
+}

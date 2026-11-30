@@ -1,0 +1,5 @@
+Pillow>=10
+# 可选依赖（按需安装）：
+#   rawpy          —— verify_pixelcake.py 引擎探针脚本使用
+#   opencv-python  —— 选片引擎自身环境使用（引擎本体不在本仓库）
+#   numpy          —— 同上

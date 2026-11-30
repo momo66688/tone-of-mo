@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "job_state",
+  "description": "单一运行快照；progress 为整体已完成阶段比例，范围 0–1。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "dry_run",
+    "stage",
+    "status",
+    "heartbeat_ts",
+    "progress",
+    "error_human_hint"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "stage": {
+      "enum": [
+        "selection",
+        "preset",
+        "preview",
+        "review",
+        "handoff"
+      ]
+    },
+    "status": {
+      "enum": [
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "awaiting_review"
+      ]
+    },
+    "heartbeat_ts": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "progress": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "error_human_hint": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "failed",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error_human_hint": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "error_human_hint": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "stage": {
+            "const": "handoff"
+          },
+          "progress": {
+            "const": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "awaiting_review"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "dry_run": {
+            "const": false
+          },
+          "stage": {
+            "const": "preview"
+          },
+          "progress": {
+            "const": 0.6
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "schema_version": 1,
+      "run_id": "12345678-abcd-4def-8aaa-0123456789ab",
+      "dry_run": true,
+      "stage": "selection",
+      "status": "running",
+      "heartbeat_ts": "2026-11-30T02:30:00.000Z",
+      "progress": 0,
+      "error_human_hint": null
+    }
+  ]
+}

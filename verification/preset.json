@@ -1,0 +1,15 @@
+{
+  "schema_version": 1.1,
+  "run_id": "a4fe16f7-8a6e-48e1-8c68-bc1f3d596322",
+  "dry_run": false,
+  "source": "model",
+  "degraded": false,
+  "adjustments": {
+    "exposure_ev": 0.3,
+    "contrast": 6,
+    "saturation": 3,
+    "wb_temp_shift": -5,
+    "wb_tint_shift": 2,
+    "vignette": 0
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "run_id": "a4fe16f7-8a6e-48e1-8c68-bc1f3d596322",
+  "dry_run": false,
+  "decision": "deliver",
+  "confirmed_by": "operator",
+  "artifact_sha256": {
+    "selection_manifest.json": "9b627e75c34111b2325b837448a4ab6e242ff6477d5477bc4718ec4b62c01f71",
+    "preset.json": "0c3a1fa9b3c84bb261930d5bdebc0a83270d94e6cb62da954226275fc8be08ff",
+    "preview_manifest.json": "619a8769fb9c17210bf02862e511686bdfef29ed4d2c01bcd4c73a2f536a3cc0"
+  },
+  "confirmed_at": "2026-11-30T08:09:23.821Z"
+}
